@@ -107,7 +107,10 @@
   .field label { font-size: 15px; color: var(--ink-2); }
   .field output { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; font-size: 16px; font-weight: 600; color: var(--ink); }
   .field input[type="range"] { grid-column: 1 / -1; width: 100%; accent-color: var(--pollen); margin: 0; }
-  .field .hint { grid-column: 1 / -1; font-size: 13px; color: var(--ink-3); line-height: 1.45; }
+  /* Global, not only inside .field: the auto-speed note sits directly in its
+     group and was rendering as full-size body text. */
+  .hint { font-size: 13px; color: var(--ink-3); line-height: 1.45; }
+  .field .hint { grid-column: 1 / -1; }
 
   .seg { display: flex; gap: 0; border: 1px solid var(--hairline); border-radius: 6px; overflow: hidden; }
   .seg button {
@@ -160,6 +163,50 @@
   .ramp { width: 84px; height: 10px; border-radius: 2px; flex: none;
           background: linear-gradient(to right, #3A2D10, #7A5A14, #B98A18, #F0B429, #FFD98A); }
 
+  .btn {
+    padding: 9px; background: var(--raised); color: var(--ink);
+    border: 1px solid var(--hairline); border-radius: 6px; cursor: pointer;
+    font-family: 'IBM Plex Sans Condensed', sans-serif; font-size: 15px; font-weight: 600; letter-spacing: 0.03em;
+  }
+  .btn:hover { border-color: var(--ink-3); }
+  .btn:focus-visible { outline: 2px solid var(--pollen); outline-offset: 1px; }
+  .btn:disabled { opacity: 0.45; cursor: default; }
+  .btn.primary { background: var(--pollen); color: #14161A; border-color: var(--pollen); }
+  .btn.sm { padding: 4px 12px; font-size: 14px; }
+
+  /* ── Optimizer ───────────────────────────────────────────────────── */
+  .optgrid { display: grid; grid-template-columns: minmax(0, 1fr) repeat(3, 66px); gap: 6px; align-items: center; }
+  .optgrid .h { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); text-align: center; }
+  .optgrid label, .optline label { font-size: 14px; color: var(--ink-2); line-height: 1.3; }
+  .optline { display: grid; grid-template-columns: minmax(0, 1fr) 66px; gap: 6px; align-items: center; }
+  .num {
+    width: 100%; padding: 5px 6px; background: var(--surface); color: var(--ink);
+    border: 1px solid var(--hairline); border-radius: 5px;
+    font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; font-size: 14px;
+  }
+  .num:focus-visible { outline: 2px solid var(--pollen); outline-offset: -1px; }
+  .optrun { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .optrun .status { font-size: 13px; color: var(--ink-3); line-height: 1.4; flex: 1 1 160px; }
+  .optrun .status.stale { color: var(--pollen); }
+  .progress { height: 3px; background: var(--hairline); border-radius: 2px; overflow: hidden; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--pollen); transition: width 120ms linear; }
+  #optmap { cursor: crosshair; }
+  .tip {
+    position: absolute; z-index: 2; pointer-events: none; display: none;
+    background: var(--raised); border: 1px solid var(--hairline); border-radius: 5px;
+    padding: 7px 9px; font-family: 'IBM Plex Mono', monospace; font-size: 12px; line-height: 1.5;
+    color: var(--ink); white-space: nowrap; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+  }
+  .optres { display: flex; flex-direction: column; gap: 8px; }
+  .optres .card {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center;
+    padding: 10px 12px; background: var(--surface); border: 1px solid var(--hairline); border-radius: 6px;
+  }
+  .optres .card.best { box-shadow: inset 3px 0 0 var(--scores); }
+  .optres .card.robust { box-shadow: inset 3px 0 0 #9FB6D0; }
+  .optres .card b { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; font-size: 18px; font-weight: 600; }
+  .optres .card .detail { grid-column: 1 / -1; font-size: 13px; color: var(--ink-2); line-height: 1.45; }
+
   footer {
     border-top: 1px solid var(--hairline); background: var(--surface);
     padding: 20px 20px 34px; color: var(--ink-3); font-size: 14px; line-height: 1.6;
@@ -198,7 +245,7 @@
       <div class="field">
         <label for="dist">Distance from HIVE</label>
         <output id="distOut"></output>
-        <input type="range" id="dist" min="12" max="70" step="1" value="44">
+        <input type="range" id="dist" min="12" max="70" step="1" value="48">
         <span class="hint" id="roomHint"></span>
       </div>
 
@@ -211,14 +258,14 @@
       <div class="field">
         <label for="height">Release height</label>
         <output id="heightOut"></output>
-        <input type="range" id="height" min="2" max="29" step="0.5" value="22">
+        <input type="range" id="height" min="2" max="29" step="0.1" value="22">
         <span class="hint">Capped at 29 in &mdash; R105 vertical expansion limit</span>
       </div>
 
       <div class="field">
         <label for="angle">Launch angle</label>
         <output id="angleOut"></output>
-        <input type="range" id="angle" min="5" max="80" step="0.5" value="48">
+        <input type="range" id="angle" min="5" max="80" step="0.1" value="61.5">
       </div>
 
       <div class="field">
@@ -278,7 +325,7 @@
         <input type="range" id="maxv" min="15" max="60" step="1" value="45">
         <span class="hint">Used by the field map: speeds above this are treated as unreachable.</span>
       </div>
-      <button id="solve" style="padding:9px;background:var(--raised);color:var(--ink);border:1px solid var(--hairline);border-radius:6px;cursor:pointer;font-family:'IBM Plex Sans Condensed',sans-serif;font-weight:600;letter-spacing:0.03em;">Snap speed to centre of window</button>
+      <button id="solve" class="btn">Snap speed to centre of window</button>
     </div>
   </section>
 
@@ -299,6 +346,89 @@
 
   <!-- ── Analysis ─────────────────────────────────────────────────── -->
   <section class="analysis">
+    <div class="panel" id="optPanel">
+      <h2>Angle &times; height optimizer</h2>
+      <p>Tries every hood angle and release height in the ranges below from every
+        floor spot in the zone, letting exit speed float. Each tile is one
+        angle&ndash;height pair. Click a tile to load it into the sim.</p>
+
+      <div class="optgrid">
+        <span></span><span class="h">min</span><span class="h">max</span><span class="h">step</span>
+        <label for="optAMin">Hood angle (&deg;)</label>
+        <input class="num" type="number" id="optAMin" value="59" step="0.5">
+        <input class="num" type="number" id="optAMax" value="64" step="0.5">
+        <input class="num" type="number" id="optAStep" value="0.5" step="0.1" min="0.1">
+        <label for="optHMin">Release height (in)</label>
+        <input class="num" type="number" id="optHMin" value="12" step="1">
+        <input class="num" type="number" id="optHMax" value="29" step="1" max="29">
+        <input class="num" type="number" id="optHStep" value="1" step="0.25" min="0.25">
+        <label for="optDMin">Shooting zone, out from HIVE (in)</label>
+        <input class="num" type="number" id="optDMin" value="14" step="2">
+        <input class="num" type="number" id="optDMax" value="62" step="2">
+        <input class="num" type="number" id="optDStep" value="8" step="1" min="2">
+        <label for="optXMin">Shooting zone, sideways (in)</label>
+        <input class="num" type="number" id="optXMin" value="-74" step="2">
+        <input class="num" type="number" id="optXMax" value="49" step="2">
+        <input class="num" type="number" id="optXStep" value="8" step="1" min="2">
+      </div>
+
+      <div class="optline">
+        <label for="optMinW">Usable speed window, at least (ft/s)</label>
+        <input class="num" type="number" id="optMinW" value="1" step="0.1" min="0.1">
+      </div>
+      <span class="hint">
+        A spot only counts if the band of exit speeds that score there is at
+        least this wide &mdash; roughly how much shot-to-shot speed scatter your
+        launcher has. Drag, entry cone and launcher ceiling come from the Model
+        controls on the left. Heights stop at 29&nbsp;in (R105).
+      </span>
+
+      <div class="seg" role="group" aria-label="Balls to score">
+        <button id="optBallSel" aria-pressed="true">Selected ball</button>
+        <button id="optBallBoth" aria-pressed="false">Both balls</button>
+      </div>
+      <div class="seg" role="group" aria-label="Rank by">
+        <button id="optRankCov" aria-pressed="true">Rank by coverage</button>
+        <button id="optRankFor" aria-pressed="false">Rank by forgiveness</button>
+      </div>
+      <p id="optRankHint"></p>
+
+      <div class="optrun">
+        <button class="btn primary" id="optRun">Run optimizer</button>
+        <span class="status" id="optStatus"></span>
+      </div>
+      <div class="progress"><i id="optBar"></i></div>
+
+      <div class="plot">
+        <canvas id="optmap" width="380" height="520"></canvas>
+        <div class="tip" id="optTip"></div>
+      </div>
+      <div class="legend">
+        <span><i class="ramp"></i></span>
+        <span class="mono" id="optRampLo">0</span>
+        <span>&rarr;</span>
+        <span class="mono" id="optRampHi">&mdash;</span>
+        <span><i class="swatch" style="box-shadow:inset 0 0 0 2px var(--scores)"></i>Best pair</span>
+        <span><i class="swatch" style="box-shadow:inset 0 0 0 2px #9FB6D0"></i>Best height for the whole range</span>
+        <span><i class="swatch" style="border-radius:50%;box-shadow:inset 0 0 0 2px var(--pollen)"></i>Current shot</span>
+      </div>
+
+      <div class="optres">
+        <div class="card best">
+          <span class="eyebrow">Best angle + height</span>
+          <button class="btn sm" id="optApplyBest" disabled>Load</button>
+          <b id="optBest">&mdash;</b><span></span>
+          <span class="detail" id="optBestDetail">Run the optimizer to fill this in.</span>
+        </div>
+        <div class="card robust">
+          <span class="eyebrow" id="optRobustLabel">Best height for the whole range</span>
+          <button class="btn sm" id="optApplyRobust" disabled>Load</button>
+          <b id="optRobust">&mdash;</b><span></span>
+          <span class="detail" id="optRobustDetail">The height whose <em>worst</em> angle in the range is still strongest &mdash; the pick if you cannot hold the hood to one angle.</span>
+        </div>
+      </div>
+    </div>
+
     <div class="panel">
       <h2>Solution envelope</h2>
       <p>Every angle and speed that scores from this exact spot. The wider the band, the more launcher error the shot forgives.</p>
@@ -380,6 +510,16 @@
       envelope, not a guarantee.
     </div>
     <div>
+      <strong>How the optimizer scores a pair</strong><br>
+      For each angle and release height it finds, at every spot in the zone,
+      the band of exit speeds that score. A spot counts only if that band is
+      at least the usable-window width. <em>Coverage</em> is the share of spots
+      that count; <em>forgiveness</em> is the mean band width with misses as
+      zero. &ldquo;Best height for the whole range&rdquo; maximises the
+      <em>worst</em> angle in the row, for a hood you cannot hold to one angle.
+      Both rest on the entry-cone assumption &mdash; re-run after changing it.
+    </div>
+    <div>
       <strong>The rpm figure is a floor</strong><br>
       Ball speed is converted to wheel speed geometrically and nothing else:
       <code>rpm = v / (&pi;d) &times; 60</code>, doubled for a single wheel
@@ -408,7 +548,7 @@
   var fts2ms = function (v) { return v * M_PER_FT; };
 
   // Target geometry — data/field-data.json → hive-structure.launch_geometry
-  var OPEN_W = 20, OPEN_H = 14, TILT = 30 * Math.PI / 180;
+  var OPEN_W = 20, OPEN_H = 14, TILT_DEG = 30, TILT = TILT_DEG * Math.PI / 180;
   var LIP_LO = 53.5, LIP_HI = 65.6;
   var C_H = (LIP_LO + LIP_HI) / 2;          // 59.55 in — aperture centre height
   var FIELD = 144;                          // 12 ft square, 6 × 6 TILES of 2 ft
@@ -447,11 +587,6 @@
   // for that reason — tighten it once you have bounced real balls off a real
   // CELL.
   var ENTRY_CONE = 60;
-  var COS_ENTRY = Math.cos(ENTRY_CONE * Math.PI / 180);
-  function coneOf(state) {
-    return state.entryCone == null ? COS_ENTRY
-      : Math.cos(state.entryCone * Math.PI / 180);
-  }
 
   var BALLS = {
     pollen: { name: 'POLLEN', d: 2.8, m: 0.025, color: 0xF0B429 },
@@ -460,18 +595,286 @@
 
   var S = {
     ball: 'pollen', dist: 48, offset: 0, height: 22,
-    angle: 48, speed: 21.5, cd: 0.47, maxv: 45, showVac: true,
+    angle: 61.5, speed: 21.5, cd: 0.47, maxv: 45, showVac: true,
     autoSpeed: true, mapMode: 'fixed', entryCone: ENTRY_CONE,
     wheel: 72, drive: 'single'
   };
 
   // ── Physics ─────────────────────────────────────────────────────────
-  // Point mass, quadratic drag: a = g − k·|v|·v, k = ½ρ·Cd·A/m.
-  function dragK(ball, cd) {
-    var r = in2m(ball.d) / 2;
-    return 0.5 * RHO * cd * (Math.PI * r * r) / ball.m;
+  // Everything the scoring test needs lives inside physicsCore, and it is
+  // self-contained on purpose: the optimizer ships this exact function into
+  // Web Workers via Function.prototype.toString, so it must not reach for
+  // THREE, the DOM, or any variable outside its own body. Geometry comes in
+  // through K, which is plain JSON. One copy of the physics, both threads.
+  var K = {
+    OPEN_W: OPEN_W, OPEN_H: OPEN_H, TILT_DEG: TILT_DEG, C_H: C_H,
+    FIELD: FIELD, ENTRY_CONE: ENTRY_CONE, BALLS: BALLS
+  };
+
+  function physicsCore(K) {
+    'use strict';
+    var IN = 0.0254, G = 9.80665, RHO = 1.225, M_PER_FT = 0.3048;
+    function in2m(v) { return v * IN; }
+    function m2in(m) { return m / IN; }
+    function fts2ms(v) { return v * M_PER_FT; }
+    var BALLS = K.BALLS;
+
+    // Aperture frame, in metres — the scene's C / U_UP / U_W / N_OUT written
+    // out as scalars. The opening leans back TILT from vertical, so its
+    // outward normal tips up by the same angle.
+    var TILT = K.TILT_DEG * Math.PI / 180;
+    var C_X = 0, C_Y = in2m(K.C_H), C_Z = 0;
+    var P_X = 0, P_Y = Math.cos(TILT), P_Z = Math.sin(TILT);    // up-slope, in plane
+    var W_X = 1, W_Y = 0, W_Z = 0;                               // across the opening
+    var N_X = 0, N_Y = Math.sin(TILT), N_Z = -Math.cos(TILT);   // faces the shooter
+    var HALF_W = in2m(K.OPEN_W) / 2, HALF_H = in2m(K.OPEN_H) / 2;
+    var FIELD_M = in2m(K.FIELD);
+
+    var COS_ENTRY = Math.cos(K.ENTRY_CONE * Math.PI / 180);
+    function coneOf(state) {
+      return state.entryCone == null ? COS_ENTRY
+        : Math.cos(state.entryCone * Math.PI / 180);
+    }
+
+    // Point mass, quadratic drag: a = g − k·|v|·v, k = ½ρ·Cd·A/m.
+    function dragK(ball, cd) {
+      var r = in2m(ball.d) / 2;
+      return 0.5 * RHO * cd * (Math.PI * r * r) / ball.m;
+    }
+
+    // The four lip segments of the opening, at full size. A ball has to pass
+    // through without its surface touching any of them, which is a different
+    // question from whether its centre lands inside the rectangle.
+    var RIM = (function () {
+      var c = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(function (s) {
+        var u = s[0] * HALF_W, w = s[1] * HALF_H;
+        return [C_X + W_X * u + P_X * w, C_Y + W_Y * u + P_Y * w, C_Z + W_Z * u + P_Z * w];
+      });
+      var segs = [];
+      for (var i = 0; i < 4; i++) {
+        var a = c[i], b = c[(i + 1) % 4];
+        segs.push([a[0], a[1], a[2], b[0] - a[0], b[1] - a[1], b[2] - a[2]]);
+      }
+      return segs;
+    })();
+    // Only worth testing when the ball is actually near the mouth.
+    var RIM_NEAR = in2m(26), RIM_NEAR_SQ = RIM_NEAR * RIM_NEAR;
+
+    function rimClearance(px, py, pz) {
+      var best = Infinity;
+      for (var i = 0; i < 4; i++) {
+        var g = RIM[i];
+        var apx = px - g[0], apy = py - g[1], apz = pz - g[2];
+        var abx = g[3], aby = g[4], abz = g[5];
+        var t = (apx * abx + apy * aby + apz * abz) / (abx * abx + aby * aby + abz * abz);
+        t = t < 0 ? 0 : (t > 1 ? 1 : t);
+        var dx = apx - abx * t, dy = apy - aby * t, dz = apz - abz * t;
+        var d = dx * dx + dy * dy + dz * dz;
+        if (d < best) best = d;
+      }
+      return Math.sqrt(best);
+    }
+
+    // Integrate until the ball crosses the aperture plane, hits the floor, or
+    // times out. Returns the path (plain {x, y, z} in metres) plus, if it
+    // crossed inside the opening, the entry data.
+    //
+    // Deliberately scalar: the sweeps run millions of steps, and allocating
+    // objects inside the loop makes the page stall on the garbage collector.
+    function simulate(state, opts) {
+      opts = opts || {};
+      var ball = BALLS[state.ball];
+      var k = opts.noDrag ? 0 : dragK(ball, state.cd);
+      var rBall = in2m(ball.d) / 2;
+
+      // Shooter stands at (offset, 0, −dist) and aims at the aperture centre in plan.
+      var sx = in2m(state.offset), sz = -in2m(state.dist);
+      var dx = -sx, dz = -sz, len = Math.hypot(dx, dz) || 1;
+      dx /= len; dz /= len;
+      var th = state.angle * Math.PI / 180, sp = fts2ms(state.speed);
+      var ch = Math.cos(th);
+
+      var px = sx, py = in2m(state.height), pz = sz;
+      var vx = dx * ch * sp, vy = Math.sin(th) * sp, vz = dz * ch * sp;
+
+      var collect = opts.collect !== false;
+      var pts = collect ? [{ x: px, y: py, z: pz }] : null;
+      var dt = opts.dt || 0.0025, tMax = opts.tMax || 5;
+      var apex = py, t = 0;
+      var minRim = Infinity;          // closest the ball centre gets to any lip
+      var prev = (px - C_X) * N_X + (py - C_Y) * N_Y + (pz - C_Z) * N_Z;
+
+      while (t < tMax) {
+        // RK4 — the drag term is velocity-dependent, so Euler visibly drifts.
+        var s1 = Math.sqrt(vx * vx + vy * vy + vz * vz);
+        var a1x = -k * s1 * vx, a1y = -G - k * s1 * vy, a1z = -k * s1 * vz;
+        var b2x = vx + a1x * dt / 2, b2y = vy + a1y * dt / 2, b2z = vz + a1z * dt / 2;
+        var s2 = Math.sqrt(b2x * b2x + b2y * b2y + b2z * b2z);
+        var a2x = -k * s2 * b2x, a2y = -G - k * s2 * b2y, a2z = -k * s2 * b2z;
+        var b3x = vx + a2x * dt / 2, b3y = vy + a2y * dt / 2, b3z = vz + a2z * dt / 2;
+        var s3 = Math.sqrt(b3x * b3x + b3y * b3y + b3z * b3z);
+        var a3x = -k * s3 * b3x, a3y = -G - k * s3 * b3y, a3z = -k * s3 * b3z;
+        var b4x = vx + a3x * dt, b4y = vy + a3y * dt, b4z = vz + a3z * dt;
+        var s4 = Math.sqrt(b4x * b4x + b4y * b4y + b4z * b4z);
+        var a4x = -k * s4 * b4x, a4y = -G - k * s4 * b4y, a4z = -k * s4 * b4z;
+
+        var nx = px + (vx + 2 * b2x + 2 * b3x + b4x) * dt / 6;
+        var ny = py + (vy + 2 * b2y + 2 * b3y + b4y) * dt / 6;
+        var nz = pz + (vz + 2 * b2z + 2 * b3z + b4z) * dt / 6;
+        var nvx = vx + (a1x + 2 * a2x + 2 * a3x + a4x) * dt / 6;
+        var nvy = vy + (a1y + 2 * a2y + 2 * a3y + a4y) * dt / 6;
+        var nvz = vz + (a1z + 2 * a2z + 2 * a3z + a4z) * dt / 6;
+
+        var cur = (nx - C_X) * N_X + (ny - C_Y) * N_Y + (nz - C_Z) * N_Z;
+
+        if (prev > 0 && cur <= 0 && (nvx * N_X + nvy * N_Y + nvz * N_Z) < 0) {
+          // Crossed inward. Interpolate to the plane and test the rectangle.
+          var f = prev / (prev - cur);
+          var hx = px + (nx - px) * f, hy = py + (ny - py) * f, hz = pz + (nz - pz) * f;
+          var hvx = vx + (nvx - vx) * f, hvy = vy + (nvy - vy) * f, hvz = vz + (nvz - vz) * f;
+          var rx = hx - C_X, ry = hy - C_Y, rz = hz - C_Z;
+          var u = rx * W_X + ry * W_Y + rz * W_Z;
+          var w = rx * P_X + ry * P_Y + rz * P_Z;
+          var hs = Math.sqrt(hvx * hvx + hvy * hvy + hvz * hvz) || 1;
+
+          // Crossing the opening rectangle is not enough on its own. A flat, fast
+          // shot can clip through the mouth almost tangentially and register as a
+          // score while really skimming past it. Require the ball to be travelling
+          // broadly INTO the CELL: at most ENTRY_CONE off the inward normal, i.e.
+          // an inward component of at least cos(ENTRY_CONE) of its speed.
+          var cosEnter = -(hvx * N_X + hvy * N_Y + hvz * N_Z) / hs;
+          var clean = cosEnter >= coneOf(state);
+          // Centre must pass through the opening at full size, AND the ball's
+          // surface must never have touched a lip on the way in. The second test
+          // is what the radius is really for — subtracting it from the rectangle
+          // only checks the instant of crossing, which misses a ball that clips
+          // the near lip while its centre is still outside the plane.
+          var rimAtEntry = rimClearance(hx, hy, hz);
+          if (rimAtEntry < minRim) minRim = rimAtEntry;
+          var centreIn = Math.abs(u) <= HALF_W && Math.abs(w) <= HALF_H;
+          var cleared = minRim >= rBall;
+          var inside = centreIn && clean && cleared;
+
+          if (pts) pts.push({ x: hx, y: hy, z: hz });
+          return {
+            points: pts, scored: inside, t: t + dt * f,
+            clippedLip: centreIn && clean && !cleared,
+            rimClearance: m2in(minRim), ballRadius: m2in(rBall),
+            entrySpeed: hs,
+            entryAngle: -Math.asin(hvy / hs) * 180 / Math.PI,
+            entryCone: Math.acos(Math.max(-1, Math.min(1, cosEnter))) * 180 / Math.PI,
+            grazed: !clean && centreIn,
+            apex: Math.max(apex, hy),
+            u: m2in(u), w: m2in(w),
+            marginW: m2in(HALF_W - Math.abs(u)), marginH: m2in(HALF_H - Math.abs(w))
+          };
+        }
+
+        // Sample clearance on the way in. Cheap because it only runs inside a
+        // 26 in bubble around the mouth.
+        var rdx = nx - C_X, rdy = ny - C_Y, rdz = nz - C_Z;
+        if (rdx * rdx + rdy * rdy + rdz * rdz < RIM_NEAR_SQ) {
+          var rc = rimClearance(nx, ny, nz);
+          if (rc < minRim) minRim = rc;
+        }
+
+        px = nx; py = ny; pz = nz; vx = nvx; vy = nvy; vz = nvz;
+        t += dt; prev = cur;
+        if (py > apex) apex = py;
+        if (pts) pts.push({ x: px, y: py, z: pz });
+        if (py < 0 && vy < 0) break;                   // hit the tiles
+        if (Math.abs(px) > FIELD_M || Math.abs(pz) > FIELD_M) break;
+      }
+      return { points: pts, scored: false, t: t, apex: apex };
+    }
+
+    // Cheap scoring probe used by the sweeps.
+    function scores(state) {
+      return simulate(state, { collect: false, dt: 0.005, tMax: 4 }).scored;
+    }
+
+    // Narrow a band edge down from "somewhere in this one scan step" to 1/64
+    // of it. Returns the outermost speed known to score.
+    function refineEdge(st, miss, hit) {
+      for (var k = 0; k < 6; k++) {
+        st.speed = (miss + hit) / 2;
+        if (scores(st)) hit = st.speed; else miss = st.speed;
+      }
+      return hit;
+    }
+
+    // Width of the contiguous band of speeds that score at a given angle.
+    //
+    // The scan finds the band; bisection then pins each edge. Without that
+    // second pass the width was quantised to the scan step (0.56 ft/s at 70
+    // steps), so a 1.0 ft/s threshold could not tell 1.0 from 1.5 — and a
+    // band caught by a single sample read as zero wide.
+    function speedWindow(base, angle, vLo, vHi, steps) {
+      var st = Object.assign({}, base, { angle: angle });
+      var n = steps || 60, dv = (vHi - vLo) / n, iLo = -1, iHi = -1;
+      for (var i = 0; i <= n; i++) {
+        st.speed = vLo + dv * i;
+        if (scores(st)) { if (iLo < 0) iLo = i; iHi = i; }
+        else if (iLo >= 0) break;                    // first contiguous band only
+      }
+      if (iLo < 0) return null;
+      var lo = vLo + dv * iLo, hi = vLo + dv * iHi;
+      if (iLo > 0) lo = refineEdge(st, lo - dv, lo);
+      if (iHi < n) hi = refineEdge(st, hi + dv, hi);
+      return { lo: lo, hi: hi, width: hi - lo, mid: (lo + hi) / 2 };
+    }
+
+    // One optimizer cell: a fixed hood angle and release height, tried from
+    // every floor position in the zone. A position counts only when every
+    // ball under test has a window at least job.minWindow wide there, and it
+    // is credited with the narrower one — with "both balls" the weaker ball
+    // is the one that sets your tolerance. Each ball gets its own speed, as a
+    // shooter that knows what it is holding would.
+    function evaluateCell(job, cell) {
+      var pos = job.positions, covered = 0, sum = 0, widths = [];
+      var needLo = Infinity, needHi = -Infinity;
+      var st = Object.assign({}, job.base, { height: cell.height });
+      for (var i = 0; i < pos.length; i++) {
+        st.dist = pos[i].dist; st.offset = pos[i].offset;
+        var narrow = Infinity, lo = Infinity, hi = -Infinity;
+        for (var b = 0; b < job.balls.length; b++) {
+          st.ball = job.balls[b];
+          var w = speedWindow(st, cell.angle, job.vLo, job.vHi, job.steps);
+          if (!w) { narrow = 0; break; }
+          if (w.width < narrow) narrow = w.width;
+          if (w.mid < lo) lo = w.mid;
+          if (w.mid > hi) hi = w.mid;
+        }
+        if (narrow >= job.minWindow) {
+          covered++; sum += narrow; widths.push(narrow);
+          if (lo < needLo) needLo = lo;
+          if (hi > needHi) needHi = hi;
+        }
+      }
+      widths.sort(function (a, b) { return a - b; });
+      return {
+        covered: covered, total: pos.length,
+        frac: pos.length ? covered / pos.length : 0,
+        // Mean over the WHOLE zone, misses counted as zero: one number that
+        // rewards both reach and forgiveness.
+        mean: pos.length ? sum / pos.length : 0,
+        median: widths.length ? widths[widths.length >> 1] : 0,
+        needLo: covered ? needLo : null, needHi: covered ? needHi : null
+      };
+    }
+
+    return {
+      simulate: simulate, scores: scores, speedWindow: speedWindow,
+      dragK: dragK, evaluateCell: evaluateCell
+    };
   }
 
+  var PHYS = physicsCore(K);
+  var simulate = PHYS.simulate, scores = PHYS.scores;
+  var speedWindow = PHYS.speedWindow, dragK = PHYS.dragK;
+
+  // Where the muzzle is and which way it points, for drawing. Same placement
+  // as simulate() uses.
   function launchVector(state) {
     // Shooter stands at (offset, 0, −dist) and aims at the aperture centre in plan.
     var sx = in2m(state.offset), sz = -in2m(state.dist);
@@ -483,164 +886,6 @@
       p: new THREE.Vector3(sx, in2m(state.height), sz),
       v: new THREE.Vector3(dx * Math.cos(th) * v, Math.sin(th) * v, dz * Math.cos(th) * v)
     };
-  }
-
-  // Integrate until the ball crosses the aperture plane, hits the floor, or times
-  // out. Returns the path plus, if it crossed inside the opening, the entry data.
-  //
-  // Deliberately scalar: the sweeps below run millions of steps, and allocating
-  // THREE.Vector3 objects inside the loop makes the page stall on the garbage
-  // collector. Vectors are built only for the path actually drawn.
-  // The four lip segments of the opening, at full size. A ball has to pass
-  // through without its surface touching any of them, which is a different
-  // question from whether its centre lands inside the rectangle.
-  var RIM = (function () {
-    var hw = in2m(OPEN_W) / 2, hh = in2m(OPEN_H) / 2;
-    var pts = [[-hw, -hh], [hw, -hh], [hw, hh], [-hw, hh]].map(function (c) {
-      return C.clone().addScaledVector(U_W, c[0]).addScaledVector(U_UP, c[1]);
-    });
-    var segs = [];
-    for (var i = 0; i < 4; i++) {
-      var a = pts[i], b = pts[(i + 1) % 4];
-      segs.push([a.x, a.y, a.z, b.x - a.x, b.y - a.y, b.z - a.z]);
-    }
-    return segs;
-  })();
-  // Only worth testing when the ball is actually near the mouth.
-  var RIM_NEAR = in2m(26), RIM_NEAR_SQ = RIM_NEAR * RIM_NEAR;
-
-  function rimClearance(px, py, pz) {
-    var best = Infinity;
-    for (var i = 0; i < 4; i++) {
-      var g = RIM[i];
-      var apx = px - g[0], apy = py - g[1], apz = pz - g[2];
-      var abx = g[3], aby = g[4], abz = g[5];
-      var t = (apx * abx + apy * aby + apz * abz) / (abx * abx + aby * aby + abz * abz);
-      t = t < 0 ? 0 : (t > 1 ? 1 : t);
-      var dx = apx - abx * t, dy = apy - aby * t, dz = apz - abz * t;
-      var d = dx * dx + dy * dy + dz * dz;
-      if (d < best) best = d;
-    }
-    return Math.sqrt(best);
-  }
-
-  var C_X = C.x, C_Y = C.y, C_Z = C.z;
-  var N_X = N_OUT.x, N_Y = N_OUT.y, N_Z = N_OUT.z;
-  var W_X = U_W.x,  W_Y = U_W.y,  W_Z = U_W.z;
-  var P_X = U_UP.x, P_Y = U_UP.y, P_Z = U_UP.z;
-  var FIELD_M = in2m(FIELD);
-
-  function simulate(state, opts) {
-    opts = opts || {};
-    var ball = BALLS[state.ball];
-    var k = opts.noDrag ? 0 : dragK(ball, state.cd);
-    var rBall = in2m(ball.d) / 2;
-    var halfWFull = in2m(OPEN_W) / 2, halfHFull = in2m(OPEN_H) / 2;
-
-    var sx = in2m(state.offset), sz = -in2m(state.dist);
-    var dx = -sx, dz = -sz, len = Math.hypot(dx, dz) || 1;
-    dx /= len; dz /= len;
-    var th = state.angle * Math.PI / 180, sp = fts2ms(state.speed);
-    var ch = Math.cos(th);
-
-    var px = sx, py = in2m(state.height), pz = sz;
-    var vx = dx * ch * sp, vy = Math.sin(th) * sp, vz = dz * ch * sp;
-
-    var collect = opts.collect !== false;
-    var pts = collect ? [new THREE.Vector3(px, py, pz)] : null;
-    var dt = opts.dt || 0.0025, tMax = opts.tMax || 5;
-    var apex = py, t = 0;
-    var minRim = Infinity;          // closest the ball centre gets to any lip
-    var prev = (px - C_X) * N_X + (py - C_Y) * N_Y + (pz - C_Z) * N_Z;
-
-    while (t < tMax) {
-      // RK4 — the drag term is velocity-dependent, so Euler visibly drifts.
-      var s1 = Math.sqrt(vx * vx + vy * vy + vz * vz);
-      var a1x = -k * s1 * vx, a1y = -G - k * s1 * vy, a1z = -k * s1 * vz;
-      var b2x = vx + a1x * dt / 2, b2y = vy + a1y * dt / 2, b2z = vz + a1z * dt / 2;
-      var s2 = Math.sqrt(b2x * b2x + b2y * b2y + b2z * b2z);
-      var a2x = -k * s2 * b2x, a2y = -G - k * s2 * b2y, a2z = -k * s2 * b2z;
-      var b3x = vx + a2x * dt / 2, b3y = vy + a2y * dt / 2, b3z = vz + a2z * dt / 2;
-      var s3 = Math.sqrt(b3x * b3x + b3y * b3y + b3z * b3z);
-      var a3x = -k * s3 * b3x, a3y = -G - k * s3 * b3y, a3z = -k * s3 * b3z;
-      var b4x = vx + a3x * dt, b4y = vy + a3y * dt, b4z = vz + a3z * dt;
-      var s4 = Math.sqrt(b4x * b4x + b4y * b4y + b4z * b4z);
-      var a4x = -k * s4 * b4x, a4y = -G - k * s4 * b4y, a4z = -k * s4 * b4z;
-
-      var nx = px + (vx + 2 * b2x + 2 * b3x + b4x) * dt / 6;
-      var ny = py + (vy + 2 * b2y + 2 * b3y + b4y) * dt / 6;
-      var nz = pz + (vz + 2 * b2z + 2 * b3z + b4z) * dt / 6;
-      var nvx = vx + (a1x + 2 * a2x + 2 * a3x + a4x) * dt / 6;
-      var nvy = vy + (a1y + 2 * a2y + 2 * a3y + a4y) * dt / 6;
-      var nvz = vz + (a1z + 2 * a2z + 2 * a3z + a4z) * dt / 6;
-
-      var cur = (nx - C_X) * N_X + (ny - C_Y) * N_Y + (nz - C_Z) * N_Z;
-
-      if (prev > 0 && cur <= 0 && (nvx * N_X + nvy * N_Y + nvz * N_Z) < 0) {
-        // Crossed inward. Interpolate to the plane and test the rectangle,
-        // shrunk by the ball radius so the whole ball fits through.
-        var f = prev / (prev - cur);
-        var hx = px + (nx - px) * f, hy = py + (ny - py) * f, hz = pz + (nz - pz) * f;
-        var hvx = vx + (nvx - vx) * f, hvy = vy + (nvy - vy) * f, hvz = vz + (nvz - vz) * f;
-        var rx = hx - C_X, ry = hy - C_Y, rz = hz - C_Z;
-        var u = rx * W_X + ry * W_Y + rz * W_Z;
-        var w = rx * P_X + ry * P_Y + rz * P_Z;
-        var hs = Math.sqrt(hvx * hvx + hvy * hvy + hvz * hvz) || 1;
-
-        // Crossing the opening rectangle is not enough on its own. A flat, fast
-        // shot can clip through the mouth almost tangentially and register as a
-        // score while really skimming past it. Require the ball to be travelling
-        // broadly INTO the CELL: at most ENTRY_CONE off the inward normal, i.e.
-        // an inward component of at least cos(ENTRY_CONE) of its speed.
-        var cosEnter = -(hvx * N_X + hvy * N_Y + hvz * N_Z) / hs;
-        var clean = cosEnter >= coneOf(state);
-        // Centre must pass through the opening at full size, AND the ball's
-        // surface must never have touched a lip on the way in. The second test
-        // is what the radius is really for — subtracting it from the rectangle
-        // only checks the instant of crossing, which misses a ball that clips
-        // the near lip while its centre is still outside the plane.
-        var rimAtEntry = rimClearance(hx, hy, hz);
-        if (rimAtEntry < minRim) minRim = rimAtEntry;
-        var centreIn = Math.abs(u) <= halfWFull && Math.abs(w) <= halfHFull;
-        var cleared = minRim >= rBall;
-        var inside = centreIn && clean && cleared;
-
-        if (pts) pts.push(new THREE.Vector3(hx, hy, hz));
-        return {
-          points: pts, scored: inside, t: t + dt * f,
-          clippedLip: centreIn && clean && !cleared,
-          rimClearance: m2in(minRim), ballRadius: m2in(rBall),
-          entrySpeed: hs,
-          entryAngle: -Math.asin(hvy / hs) * 180 / Math.PI,
-          entryCone: Math.acos(Math.max(-1, Math.min(1, cosEnter))) * 180 / Math.PI,
-          grazed: !clean && centreIn,
-          apex: Math.max(apex, hy),
-          u: m2in(u), w: m2in(w),
-          marginW: m2in(halfWFull - Math.abs(u)), marginH: m2in(halfHFull - Math.abs(w))
-        };
-      }
-
-      // Sample clearance on the way in. Cheap because it only runs inside a
-      // 26 in bubble around the mouth.
-      var rdx = nx - C_X, rdy = ny - C_Y, rdz = nz - C_Z;
-      if (rdx * rdx + rdy * rdy + rdz * rdz < RIM_NEAR_SQ) {
-        var rc = rimClearance(nx, ny, nz);
-        if (rc < minRim) minRim = rc;
-      }
-
-      px = nx; py = ny; pz = nz; vx = nvx; vy = nvy; vz = nvz;
-      t += dt; prev = cur;
-      if (py > apex) apex = py;
-      if (pts) pts.push(new THREE.Vector3(px, py, pz));
-      if (py < 0 && vy < 0) break;                   // hit the tiles
-      if (Math.abs(px) > FIELD_M || Math.abs(pz) > FIELD_M) break;
-    }
-    return { points: pts, scored: false, t: t, apex: apex };
-  }
-
-  // Cheap scoring probe used by the sweeps.
-  function scores(state) {
-    return simulate(state, { collect: false, dt: 0.005, tMax: 4 }).scored;
   }
 
   /**
@@ -668,18 +913,6 @@
   // printing it that way would imply it is.
   function rpmText(vfts, state) {
     return (Math.round(rpmFor(vfts, state) / 10) * 10).toLocaleString();
-  }
-
-  // Width of the contiguous band of speeds that score at a given angle.
-  function speedWindow(base, angle, vLo, vHi, steps) {
-    var st = Object.assign({}, base, { angle: angle });
-    var lo = null, hi = null, n = steps || 60;
-    for (var i = 0; i <= n; i++) {
-      st.speed = vLo + (vHi - vLo) * i / n;
-      if (scores(st)) { if (lo === null) lo = st.speed; hi = st.speed; }
-      else if (lo !== null) break;                   // first contiguous band only
-    }
-    return lo === null ? null : { lo: lo, hi: hi, width: hi - lo, mid: (lo + hi) / 2 };
   }
 
   function bestWindow(base, vHi, coarse) {
@@ -1348,6 +1581,7 @@
     document.getElementById('ballSpec').textContent =
       b.d.toFixed(1) + ' in · ' + Math.round(b.m * 1000) + ' g · drag k = ' +
       dragK(b, S.cd).toFixed(4) + ' m⁻¹';
+    optCheckStale();
   }
 
   // With a fixed-angle shooter the speed is the only free variable, so solving
@@ -1381,7 +1615,10 @@
     var res = simulate(S);
     var vacRes = S.showVac ? simulate(S, { noDrag: true }) : null;
 
-    setTrail(res.points, res.scored);
+    // The physics core returns plain {x, y, z}; the tube's spline needs real vectors.
+    setTrail(res.points && res.points.map(function (p) {
+      return new THREE.Vector3(p.x, p.y, p.z);
+    }), res.scored);
     setLine(vac, vacRes ? vacRes.points : [], true);
     vac.visible = !!vacRes;
 
@@ -1495,6 +1732,7 @@
     document.getElementById('ballPollen').setAttribute('aria-pressed', String(which === 'pollen'));
     document.getElementById('ballNectar').setAttribute('aria-pressed', String(which === 'nectar'));
     refresh();
+    scheduleCoverage();      // the coverage chart is per-ball too
   }
   document.getElementById('ballPollen').addEventListener('click', function () { pickBall('pollen'); });
   document.getElementById('ballNectar').addEventListener('click', function () { pickBall('nectar'); });
@@ -1530,6 +1768,557 @@
     covTimer = setTimeout(computeCoverage, 320);
   }
 
+  // ── Optimizer: hood angle × release height ──────────────────────────
+  // The coverage panel answers "which angle?" at one height. This sweeps both
+  // at once: every pair is scored by evaluateCell from every spot in a zone
+  // the driver actually shoots from. Pairs are independent, so they fan out
+  // across Web Workers running the same physicsCore. If the browser refuses a
+  // blob worker, the identical loop runs here in rAF-sized chunks instead.
+  var OPT = document.getElementById('optmap');
+  var optTip = document.getElementById('optTip');
+  var O = { balls: 'selected', rank: 'coverage' };
+  var optRun = null;          // the run in flight, if any
+  var optRes = null;          // the last run's grid and results
+  var optLayout = null;       // where drawOpt put the tiles, for hit-testing
+  var optDrawQueued = false;
+  var OPT_MAX_CELLS = 700, OPT_MAX_SPOTS = 500;
+
+  function num(id) { return parseFloat(document.getElementById(id).value); }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+
+  // Inclusive, and immune to 59 + 10 × 0.5 landing on 63.99999.
+  function steps(lo, hi, step) {
+    var out = [], n = Math.floor((hi - lo) / step + 1e-6);
+    for (var i = 0; i <= n; i++) out.push(+(lo + i * step).toFixed(3));
+    return out;
+  }
+
+  // Read the inputs into a run plan, or say what is wrong with them.
+  function optPlan() {
+    var v = {};
+    ['AMin', 'AMax', 'AStep', 'HMin', 'HMax', 'HStep', 'DMin', 'DMax', 'DStep',
+     'XMin', 'XMax', 'XStep', 'MinW'].forEach(function (k) { v[k] = num('opt' + k); });
+    for (var k in v) if (!isFinite(v[k])) return { error: 'Every box needs a number.' };
+
+    var notes = [];
+    function pair(lo, hi, min, max, what) {
+      var a = Math.min(lo, hi), b = Math.max(lo, hi);
+      var ca = clamp(a, min, max), cb = clamp(b, min, max);
+      if (ca !== a || cb !== b) notes.push(what + ' held to ' + min + '–' + max);
+      return [ca, cb];
+    }
+    var A = pair(v.AMin, v.AMax, 5, 85, 'angle');
+    var Hh = pair(v.HMin, v.HMax, 2, 29, 'height');
+    var D = pair(v.DMin, v.DMax, 12, 70, 'distance out');
+    var X = pair(v.XMin, v.XMax, -78, 53, 'sideways');
+    var angles = steps(A[0], A[1], Math.max(0.1, v.AStep));
+    var heights = steps(Hh[0], Hh[1], Math.max(0.25, v.HStep));
+
+    var positions = [];
+    steps(D[0], D[1], Math.max(2, v.DStep)).forEach(function (d) {
+      steps(X[0], X[1], Math.max(2, v.XStep)).forEach(function (x) {
+        positions.push({ dist: d, offset: x });
+      });
+    });
+
+    var cells = angles.length * heights.length;
+    if (cells > OPT_MAX_CELLS) return { error: angles.length + ' × ' + heights.length + ' = ' + cells + ' pairs is too many — keep it under ' + OPT_MAX_CELLS + '. Widen a step.' };
+    if (positions.length > OPT_MAX_SPOTS) return { error: positions.length + ' floor spots is too many — keep it under ' + OPT_MAX_SPOTS + '. Widen the zone spacing.' };
+
+    var minW = Math.max(0.05, v.MinW);
+    var balls = O.balls === 'both' ? ['pollen', 'nectar'] : [S.ball];
+    // The scan step must be no wider than half the threshold, or a band that
+    // is just wide enough can fall between two samples and never be seen.
+    var nSteps = clamp(Math.ceil((S.maxv - V_LO) / (minW / 2)), 40, 240);
+
+    return {
+      angles: angles, heights: heights, positions: positions, notes: notes,
+      job: {
+        base: { cd: S.cd, entryCone: S.entryCone }, balls: balls,
+        positions: positions, vLo: V_LO, vHi: S.maxv, steps: nSteps, minWindow: minW
+      },
+      // Anything that changes the answer. Rank does not — it only re-reads it.
+      sig: JSON.stringify([angles, heights, positions.length, D, X, v.DStep, v.XStep,
+        minW, balls, S.cd, S.entryCone, S.maxv])
+    };
+  }
+
+  // ── Running ──
+  var workerSrc = null;
+  function workerSource() {
+    // physicsCore is self-contained, so its own source text is a complete
+    // worker. One message primes the job; after that it is one cell in, one
+    // result out, which keeps every thread busy until the queue is empty.
+    return workerSrc || (workerSrc =
+      'var core = (' + physicsCore.toString() + ')(' + JSON.stringify(K) + ');\n' +
+      'var job = null;\n' +
+      'onmessage = function (e) {\n' +
+      '  if (e.data.job) { job = e.data.job; return; }\n' +
+      '  postMessage({ i: e.data.cell.i, r: core.evaluateCell(job, e.data.cell) });\n' +
+      '};\n');
+  }
+
+  function startOpt() {
+    if (optRun) { stopOpt('Stopped.'); return; }      // the button doubles as Stop
+    var plan = optPlan();
+    if (plan.error) { optStatus(plan.error, true); return; }
+
+    var cells = [];
+    plan.heights.forEach(function (h, hi) {
+      plan.angles.forEach(function (a, ai) {
+        cells.push({ i: cells.length, ai: ai, hi: hi, angle: a, height: h });
+      });
+    });
+
+    optRes = {
+      angles: plan.angles, heights: plan.heights, spots: plan.positions.length,
+      cells: new Array(cells.length), done: 0, sig: plan.sig, notes: plan.notes,
+      balls: plan.job.balls, threads: 0, ms: 0
+    };
+    var run = optRun = { t0: performance.now(), queue: cells, workers: [], job: plan.job, url: null };
+    document.getElementById('optRun').textContent = 'Stop';
+
+    var n = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1, cells.length));
+    if (!spawnWorkers(run, n)) runHere(run);
+    optProgress();
+    drawOpt();
+  }
+
+  function spawnWorkers(run, n) {
+    if (typeof Worker === 'undefined') return false;
+    try {
+      run.url = URL.createObjectURL(new Blob([workerSource()], { type: 'text/javascript' }));
+      for (var k = 0; k < n; k++) {
+        var w = new Worker(run.url);
+        w.onmessage = onWorkerResult(run, w);
+        w.onerror = function (ev) {
+          // A blob worker that cannot load (some file:// setups) lands here.
+          // Take its unfinished cells back and finish on this thread.
+          if (ev && ev.preventDefault) ev.preventDefault();
+          if (run !== optRun || run.fellBack) return;
+          run.fellBack = true;
+          run.workers.forEach(function (x) {
+            if (x.cell) run.queue.unshift(x.cell);
+            x.terminate();
+          });
+          run.workers = [];
+          runHere(run);
+        };
+        w.postMessage({ job: run.job });
+        run.workers.push(w);
+        feed(run, w);
+      }
+      optRes.threads = run.workers.length;
+      return true;
+    } catch (err) {
+      run.workers.forEach(function (x) { x.terminate(); });
+      run.workers = [];
+      return false;
+    }
+  }
+
+  function onWorkerResult(run, w) {
+    return function (e) {
+      if (run !== optRun) return;
+      w.cell = null;
+      record(run, e.data.i, e.data.r);
+      feed(run, w);
+    };
+  }
+
+  function feed(run, w) {
+    var c = run.queue.shift();
+    w.cell = c || null;
+    if (c) w.postMessage({ cell: c });
+  }
+
+  function runHere(run) {
+    optRes.threads = 1;
+    (function step() {
+      if (run !== optRun) return;
+      var t0 = performance.now();
+      while (run.queue.length && performance.now() - t0 < 24) {
+        var c = run.queue.shift();
+        record(run, c.i, PHYS.evaluateCell(run.job, c));
+      }
+      if (run.queue.length) requestAnimationFrame(step);
+    })();
+  }
+
+  function record(run, i, r) {
+    if (optRes.cells[i]) return;
+    optRes.cells[i] = r;
+    optRes.done++;
+    if (optRes.done === optRes.cells.length) {
+      optRes.ms = performance.now() - run.t0;
+      stopOpt();
+    }
+    optProgress();
+    if (!optDrawQueued) {
+      optDrawQueued = true;
+      requestAnimationFrame(function () { optDrawQueued = false; drawOpt(); });
+    }
+  }
+
+  function stopOpt(msg) {
+    var run = optRun;
+    if (!run) return;
+    run.workers.forEach(function (w) { w.terminate(); });
+    if (run.url) URL.revokeObjectURL(run.url);
+    optRun = null;
+    document.getElementById('optRun').textContent = 'Run optimizer';
+    optProgress(msg);
+    drawOpt();
+  }
+
+  // ── Status ──
+  function optStatus(text, warn) {
+    var el = document.getElementById('optStatus');
+    el.textContent = text;
+    el.classList.toggle('stale', !!warn);
+  }
+
+  function optProgress(msg) {
+    var bar = document.getElementById('optBar');
+    if (!optRes) { bar.style.width = '0'; return; }
+    var total = optRes.cells.length;
+    bar.style.width = (100 * optRes.done / total).toFixed(1) + '%';
+    if (optRun) {
+      optStatus('Running ' + optRes.done + ' / ' + total + ' pairs · ' + optRes.spots +
+        ' spots each · ' + optRes.threads + (optRes.threads === 1 ? ' thread' : ' threads'));
+    } else if (msg) {
+      optStatus(msg + ' ' + optRes.done + ' of ' + total + ' pairs done.', true);
+    } else {
+      optCheckStale();
+    }
+  }
+
+  // Called whenever anything changes: says when the heat map no longer
+  // describes the current inputs, or what a run would cost if there is none.
+  function optCheckStale() {
+    if (optRun) return;
+    var plan = optPlan();
+    if (plan.error) { optStatus(plan.error, true); return; }
+    var size = plan.angles.length + ' angles × ' + plan.heights.length + ' heights × ' +
+      plan.positions.length + ' spots';
+    var noted = plan.notes.length ? ' (' + plan.notes.join('; ') + ')' : '';
+    if (!optRes || optRes.done < optRes.cells.length) {
+      optStatus(size + noted + '.');
+    } else if (optRes.sig !== plan.sig) {
+      optStatus('Inputs changed since this map was made — run again. Next: ' + size + noted + '.', true);
+    } else {
+      optStatus(size + ' in ' + (optRes.ms / 1000).toFixed(1) + ' s on ' + optRes.threads +
+        (optRes.threads === 1 ? ' thread' : ' threads') + noted + '.');
+    }
+  }
+
+  // ── Ranking ──
+  function cellScore(r) { return O.rank === 'coverage' ? r.frac : r.mean; }
+
+  // Is a better than b? Ties go to the other metric, so equal coverage is won
+  // by the more forgiving pair and vice versa.
+  function better(a, b) {
+    if (!b) return true;
+    var sa = cellScore(a), sb = cellScore(b);
+    if (Math.abs(sa - sb) > 1e-9) return sa > sb;
+    return O.rank === 'coverage' ? a.mean > b.mean : a.frac > b.frac;
+  }
+
+  function fmtScore(r) {
+    return O.rank === 'coverage' ? Math.round(r.frac * 100) + '%' : r.mean.toFixed(2);
+  }
+
+  function analyseOpt() {
+    var nA = optRes.angles.length, nH = optRes.heights.length;
+    var best = null, bestI = -1, rowWorst = [], robust = -1, lo = Infinity, hi = -Infinity;
+    for (var hi_ = 0; hi_ < nH; hi_++) {
+      var worst = null, complete = true;
+      for (var ai = 0; ai < nA; ai++) {
+        var i = hi_ * nA + ai, r = optRes.cells[i];
+        if (!r) { complete = false; continue; }
+        var s = cellScore(r);
+        if (s < lo) lo = s;
+        if (s > hi) hi = s;
+        if (better(r, best)) { best = r; bestI = i; }
+        if (!worst || better(worst, r)) worst = r;
+      }
+      rowWorst[hi_] = complete ? worst : null;
+      if (complete && (robust < 0 || better(worst, rowWorst[robust]))) robust = hi_;
+    }
+    return { bestI: bestI, rowWorst: rowWorst, robust: robust, lo: lo, hi: hi };
+  }
+
+  // ── Drawing ──
+  // Drawn at its real on-screen size rather than scaled down from a fixed
+  // bitmap: the tiles carry numbers, and a 720 px canvas squeezed into the
+  // 430 px column shrank them past reading.
+  function drawOpt() {
+    var nH0 = optRes ? optRes.heights.length : 18;
+    var W = OPT.clientWidth || 380;
+    var pad = { l: 44, r: 58, t: 24, b: 40 };          // right margin holds the worst-angle strip
+    var H = Math.round(pad.t + pad.b + nH0 * clamp(440 / nH0, 12, 28));
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    if (OPT.width !== Math.round(W * dpr) || OPT.height !== Math.round(H * dpr)) {
+      OPT.width = Math.round(W * dpr); OPT.height = Math.round(H * dpr);
+    }
+    var ctx = OPT.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = css('--surface'); ctx.fillRect(0, 0, W, H);
+    optLayout = null;
+    if (!optRes) return;
+
+    var angles = optRes.angles, heights = optRes.heights;
+    var nA = angles.length, nH = heights.length;
+    var pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+    var cw = pw / nA, ch = ph / nH;
+    var A = analyseOpt();
+    var span = A.hi - A.lo;
+    // Normalise to the range actually found: inside a 5° band the pairs can
+    // all sit between 70 and 90% coverage, and an absolute ramp would paint
+    // them one colour. The legend prints the real ends.
+    function tone(r) {
+      if (!r.covered) return '#22262C';
+      return rampColor(span > 1e-9 ? 0.12 + 0.88 * (cellScore(r) - A.lo) / span : 1);
+    }
+    function yOf(hIdx) { return pad.t + (nH - 1 - hIdx) * ch; }
+
+    var labels = cw >= 25 && ch >= 13;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.font = '600 ' + Math.min(11, Math.floor(ch * 0.62), Math.floor(cw / 2.6)) + 'px "IBM Plex Mono", monospace';
+    for (var h = 0; h < nH; h++) {
+      for (var a = 0; a < nA; a++) {
+        var r = optRes.cells[h * nA + a], x = pad.l + a * cw, y = yOf(h);
+        ctx.fillStyle = r ? tone(r) : '#1A1D22';
+        ctx.fillRect(x + 1, y + 1, cw - 2, ch - 2);
+        if (r && labels) {
+          var t = span > 1e-9 ? (cellScore(r) - A.lo) / span : 1;
+          ctx.fillStyle = r.covered && t > 0.3 ? '#14161A' : '#ECEFF3';
+          ctx.fillText(fmtScore(r), x + cw / 2, y + ch / 2 + 1);
+        }
+      }
+    }
+
+    // Worst angle per height: the strip that picks the robust height.
+    var sx = pad.l + pw + 10, sw = pad.r - 14;
+    ctx.fillStyle = css('--ink-3');
+    ctx.font = '500 10px "IBM Plex Mono", monospace';
+    ctx.fillText('WORST', sx + sw / 2, pad.t - 10);
+    for (h = 0; h < nH; h++) {
+      var wr = A.rowWorst[h];
+      ctx.fillStyle = wr ? tone(wr) : '#1A1D22';
+      ctx.fillRect(sx, yOf(h) + 1, sw, ch - 2);
+      if (wr && ch >= 13) {
+        var tw = span > 1e-9 ? (cellScore(wr) - A.lo) / span : 1;
+        ctx.fillStyle = wr.covered && tw > 0.3 ? '#14161A' : '#ECEFF3';
+        ctx.font = '600 ' + Math.min(11, Math.floor(ch * 0.62)) + 'px "IBM Plex Mono", monospace';
+        ctx.fillText(fmtScore(wr), sx + sw / 2, yOf(h) + ch / 2 + 1);
+      }
+    }
+
+    // Robust height: outline the whole row and its strip tile.
+    if (A.robust >= 0) {
+      ctx.strokeStyle = '#9FB6D0'; ctx.lineWidth = 2;
+      ctx.setLineDash([5, 4]);
+      ctx.strokeRect(pad.l + 1, yOf(A.robust) + 1, pw - 2, ch - 2);
+      ctx.setLineDash([]);
+      ctx.strokeRect(sx - 1, yOf(A.robust), sw + 2, ch);
+    }
+    // Best single pair.
+    if (A.bestI >= 0) {
+      var ba = A.bestI % nA, bh = Math.floor(A.bestI / nA);
+      ctx.strokeStyle = css('--scores'); ctx.lineWidth = 3;
+      ctx.strokeRect(pad.l + ba * cw + 1.5, yOf(bh) + 1.5, cw - 3, ch - 3);
+    }
+
+    // Current shot, if it falls inside the grid.
+    var aStep = nA > 1 ? angles[1] - angles[0] : 1, hStep = nH > 1 ? heights[1] - heights[0] : 1;
+    var fa = (S.angle - angles[0]) / aStep, fh = (S.height - heights[0]) / hStep;
+    if (fa >= -0.5 && fa <= nA - 0.5 && fh >= -0.5 && fh <= nH - 0.5) {
+      var mx = pad.l + (fa + 0.5) * cw, my = pad.t + (nH - 0.5 - fh) * ch;
+      ctx.strokeStyle = '#14161A'; ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(mx, my, Math.min(9, ch / 2.4), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = css('--pollen'); ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(mx, my, Math.min(9, ch / 2.4), 0, Math.PI * 2); ctx.stroke();
+    }
+
+    // Axes.
+    ctx.fillStyle = css('--ink-3');
+    ctx.font = '500 11px "IBM Plex Mono", monospace';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    var ka = Math.max(1, Math.ceil(34 / cw));
+    for (a = 0; a < nA; a += ka) ctx.fillText(angles[a] + '°', pad.l + (a + 0.5) * cw, pad.t + ph + 6);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    var kh = Math.max(1, Math.ceil(14 / ch));
+    for (h = 0; h < nH; h += kh) ctx.fillText(heights[h], pad.l - 6, yOf(h) + ch / 2);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.font = '600 12px "IBM Plex Sans", sans-serif';
+    ctx.fillText('hood angle', pad.l + pw / 2, H - 6);
+    ctx.save(); ctx.translate(12, pad.t + ph / 2); ctx.rotate(-Math.PI / 2);
+    ctx.fillText('release height (in)', 0, 0); ctx.restore();
+    ctx.textAlign = 'left'; ctx.font = '500 10px "IBM Plex Mono", monospace';
+    ctx.fillText(O.rank === 'coverage' ? '% OF ZONE WITH A USABLE SHOT' : 'MEAN SPEED WINDOW, FT/S (MISSES = 0)', pad.l, pad.t - 10);
+
+    optLayout = { pad: pad, cw: cw, ch: ch, nA: nA, nH: nH, W: W, H: H };
+
+    function scoreText(s) { return O.rank === 'coverage' ? Math.round(s * 100) + '%' : s.toFixed(2) + ' ft/s'; }
+    document.getElementById('optRampLo').textContent = isFinite(A.lo) ? scoreText(A.lo) : '—';
+    document.getElementById('optRampHi').textContent = isFinite(A.hi) ? scoreText(A.hi) : '—';
+    optCards(A);
+  }
+
+  function speedsText(r) {
+    if (r.needLo == null) return '';
+    return r.needLo.toFixed(1) + '–' + r.needHi.toFixed(1) + ' ft/s (' +
+      rpmText(r.needLo, S) + '–' + rpmText(r.needHi, S) + ' rpm, ' +
+      (S.drive === 'single' ? 'one wheel + hood' : 'two wheels') + ')';
+  }
+
+  function optCards(A) {
+    var angles = optRes.angles, heights = optRes.heights, nA = angles.length;
+    var finished = !optRun && optRes.done === optRes.cells.length;
+    var lo = angles[0], hi = angles[nA - 1];
+    var bandText = lo === hi ? lo + '°' : lo + '–' + hi + '°';
+    document.getElementById('optRobustLabel').textContent = 'Best height for all of ' + bandText;
+
+    var bestEl = document.getElementById('optBest'), bestDet = document.getElementById('optBestDetail');
+    var bestBtn = document.getElementById('optApplyBest');
+    if (A.bestI >= 0) {
+      var r = optRes.cells[A.bestI], ba = A.bestI % nA, bh = Math.floor(A.bestI / nA);
+      bestEl.textContent = angles[ba] + '° at ' + heights[bh] + ' in';
+      var edge = [];
+      if (nA > 1 && (ba === 0 || ba === nA - 1)) edge.push('angle');
+      if (heights.length > 1 && bh === heights.length - 1 && heights[bh] >= 29) {
+        edge.push('29 in rule ceiling');
+      } else if (heights.length > 1 && (bh === 0 || bh === heights.length - 1)) {
+        edge.push('height');
+      }
+      bestDet.textContent = (finished ? '' : 'So far — ') +
+        'Scores from ' + Math.round(r.frac * 100) + '% of the zone (' + r.covered + ' of ' + r.total +
+        ' spots), median window ±' + (r.median / 2).toFixed(2) + ' ft/s' +
+        (r.needLo != null ? '. Needs ' + speedsText(r) : '') + '.' +
+        (edge.length ? ' Sits on the edge of your range (' + edge.join(', ') + ')' +
+          (edge.indexOf('29 in rule ceiling') >= 0 && edge.length === 1
+            ? ' — higher would be better if the rules allowed it.'
+            : ' — widen that range, the real optimum may be past it.') : '');
+      bestBtn.disabled = false;
+      bestBtn.onclick = function () { loadPair(angles[ba], heights[bh]); };
+    } else {
+      bestEl.textContent = '—';
+      bestDet.textContent = optRun ? 'Working…' : 'Run the optimizer to fill this in.';
+      bestBtn.disabled = true;
+    }
+
+    var robEl = document.getElementById('optRobust'), robDet = document.getElementById('optRobustDetail');
+    var robBtn = document.getElementById('optApplyRobust');
+    if (A.robust >= 0 && nA > 1) {
+      var w = A.rowWorst[A.robust], row = A.robust, worstA = null, bestInRow = null, bestA = null;
+      for (var a = 0; a < nA; a++) {
+        var c = optRes.cells[row * nA + a];
+        if (c === w) worstA = angles[a];
+        if (better(c, bestInRow)) { bestInRow = c; bestA = angles[a]; }
+      }
+      // Load the middle of the band: the point of this pick is not knowing
+      // exactly where in it the hood will end up.
+      var mid = angles.reduce(function (p, q) {
+        return Math.abs(q - (lo + hi) / 2) < Math.abs(p - (lo + hi) / 2) ? q : p;
+      }, angles[0]);
+      robEl.textContent = heights[row] + ' in';
+      robDet.textContent = (finished ? '' : 'So far — ') +
+        'Its weakest angle, ' + worstA + '°, still scores from ' + Math.round(w.frac * 100) +
+        '% of the zone (mean window ' + w.mean.toFixed(2) + ' ft/s). Best angle at this height is ' +
+        bestA + '° (' + Math.round(bestInRow.frac * 100) + '%). Load uses mid-range, ' + mid + '°.';
+      robBtn.disabled = false;
+      robBtn.onclick = function () { loadPair(mid, heights[row]); };
+    } else {
+      robEl.textContent = '—';
+      robDet.textContent = nA > 1
+        ? 'The height whose weakest angle in the range is still strongest — the pick if you cannot hold the hood to one angle.'
+        : 'Needs more than one angle in the range.';
+      robBtn.disabled = true;
+    }
+  }
+
+  // ── Interaction ──
+  function optCellAt(e) {
+    if (!optLayout || !optRes) return null;
+    var rect = OPT.getBoundingClientRect();
+    var L = optLayout;
+    var x = (e.clientX - rect.left) * L.W / rect.width;
+    var y = (e.clientY - rect.top) * L.H / rect.height;
+    var a = Math.floor((x - L.pad.l) / L.cw), row = Math.floor((y - L.pad.t) / L.ch);
+    if (a < 0 || a >= L.nA || row < 0 || row >= L.nH) return null;
+    var h = L.nH - 1 - row, i = h * L.nA + a;
+    return { i: i, angle: optRes.angles[a], height: optRes.heights[h], r: optRes.cells[i] };
+  }
+
+  OPT.addEventListener('mousemove', function (e) {
+    var hit = optCellAt(e);
+    if (!hit || !hit.r) { optTip.style.display = 'none'; return; }
+    var r = hit.r;
+    optTip.innerHTML =
+      '<b>' + hit.angle + '° · ' + hit.height + ' in</b><br>' +
+      'coverage ' + Math.round(r.frac * 100) + '% (' + r.covered + '/' + r.total + ' spots)<br>' +
+      'median window ' + r.median.toFixed(2) + ' ft/s<br>' +
+      'mean, misses = 0 ' + r.mean.toFixed(2) + ' ft/s' +
+      (r.needLo != null ? '<br>speeds ' + r.needLo.toFixed(1) + '–' + r.needHi.toFixed(1) + ' ft/s' +
+        '<br>' + rpmText(r.needLo, S) + '–' + rpmText(r.needHi, S) + ' rpm' : '') +
+      '<br><span style="color:var(--ink-3)">click to load</span>';
+    var box = OPT.parentNode.getBoundingClientRect();
+    var px = e.clientX - box.left, py = e.clientY - box.top;
+    optTip.style.display = 'block';
+    var tw = optTip.offsetWidth, th = optTip.offsetHeight;
+    optTip.style.left = (px + 14 + tw > box.width ? px - tw - 14 : px + 14) + 'px';
+    optTip.style.top = Math.max(4, Math.min(box.height - th - 4, py - th / 2)) + 'px';
+  });
+  OPT.addEventListener('mouseleave', function () { optTip.style.display = 'none'; });
+  OPT.addEventListener('click', function (e) {
+    var hit = optCellAt(e);
+    if (hit && hit.r) loadPair(hit.angle, hit.height);
+  });
+
+  // Push an angle–height pair into the main sim: the 3D shot, envelope,
+  // field map and coverage chart all follow from S.
+  function loadPair(angle, height) {
+    S.angle = angle; S.height = Math.min(29, height);
+    els.angle.value = S.angle; els.height.value = S.height;
+    if (!S.autoSpeed) {
+      var w = speedWindow(S, S.angle, V_LO, S.maxv, 120);
+      if (w) { S.speed = Math.round(w.mid * 4) / 4; els.speed.value = S.speed; }
+    }
+    refresh();
+    drawCoverage();
+    scheduleCoverage();
+    drawOpt();
+  }
+
+  ['AMin', 'AMax', 'AStep', 'HMin', 'HMax', 'HStep', 'DMin', 'DMax', 'DStep',
+   'XMin', 'XMax', 'XStep', 'MinW'].forEach(function (k) {
+    document.getElementById('opt' + k).addEventListener('input', optCheckStale);
+  });
+  document.getElementById('optRun').addEventListener('click', startOpt);
+
+  function pickOptBalls(which) {
+    O.balls = which;
+    document.getElementById('optBallSel').setAttribute('aria-pressed', String(which === 'selected'));
+    document.getElementById('optBallBoth').setAttribute('aria-pressed', String(which === 'both'));
+    optCheckStale();
+  }
+  document.getElementById('optBallSel').addEventListener('click', function () { pickOptBalls('selected'); });
+  document.getElementById('optBallBoth').addEventListener('click', function () { pickOptBalls('both'); });
+
+  function pickOptRank(which) {
+    O.rank = which;
+    document.getElementById('optRankCov').setAttribute('aria-pressed', String(which === 'coverage'));
+    document.getElementById('optRankFor').setAttribute('aria-pressed', String(which === 'forgiveness'));
+    document.getElementById('optRankHint').textContent = which === 'coverage'
+      ? 'Coverage: the share of the zone with a usable shot. Ties go to the wider speed window. Pick this when reach matters most.'
+      : 'Forgiveness: the average speed window across the whole zone, with spots that have no usable shot counted as zero, so reach and tolerance count together.';
+    drawOpt();   // ranking only re-reads the results; no re-run needed
+  }
+  document.getElementById('optRankCov').addEventListener('click', function () { pickOptRank('coverage'); });
+  document.getElementById('optRankFor').addEventListener('click', function () { pickOptRank('forgiveness'); });
+  pickOptRank('coverage');
+
   window.addEventListener('resize', function () { resize(); });
 
   // The header wraps at some widths, so measure it rather than hard-coding.
@@ -1538,12 +2327,17 @@
     if (h) document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px');
   }
   syncHeaderHeight();
-  window.addEventListener('resize', function () { syncHeaderHeight(); resize(); });
+  window.addEventListener('resize', function () { syncHeaderHeight(); resize(); drawOpt(); });
+
+  // The sliders start from S, not from their own value attributes, so the
+  // two can never disagree on load.
+  Object.keys(els).forEach(function (id) { els[id].value = S[id]; });
 
   placeCamera();
   resize();
   refresh();
   computeCoverage();
+  startOpt();
 })();
 </script>
 
