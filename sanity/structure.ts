@@ -100,6 +100,15 @@ export const structure: StructureResolver = (S, context) => {
               singleton(S, "engineeringProcess", "Process & portfolio"),
               orderable("problemCard", "Problem → solution"),
               orderable("testingChart", "Test data"),
+              // Ordered by chapter number, which the videos themselves say out loud.
+              S.listItem()
+                .title("Code explainer")
+                .child(
+                  S.documentList()
+                    .title("Code explainer chapters")
+                    .filter('_type == "codeChapter"')
+                    .defaultOrdering([{ field: "number", direction: "asc" }]),
+                ),
             ]),
         ),
 

@@ -6,7 +6,9 @@ import Video from "@/components/Video";
 import CadViewer from "@/components/CadViewer";
 import RobotExplorer from "@/components/home/RobotExplorer";
 import RobotSwitcher from "@/components/robot/RobotSwitcher";
+import CodeExplainerCard from "@/components/engineering/CodeExplainerCard";
 import type {
+  CodeChapter,
   EvolutionEntry,
   RobotDoc,
   RobotSummary,
@@ -47,6 +49,7 @@ export default function RobotView({
   evolution,
   headlineSpecs,
   copy,
+  codeChapters = [],
 }: {
   robot: RobotDoc;
   robots: RobotSummary[];
@@ -54,6 +57,8 @@ export default function RobotView({
   evolution: EvolutionEntry[];
   headlineSpecs: string[];
   copy: SectionCopyResolver;
+  /** This robot's code explainer, if it has one. */
+  codeChapters?: CodeChapter[];
 }) {
   const cob = [
     { label: "Critical", value: robot.cobCritical, color: "var(--color-cyan)" },
@@ -242,6 +247,12 @@ export default function RobotView({
         <Reveal>
           <CadViewer models={models} />
         </Reveal>
+      </Section>
+      )}
+
+{codeChapters.length > 0 && (
+      <Section {...copy("robot.code")}>
+        <CodeExplainerCard robotName={robot.name} chapters={codeChapters} />
       </Section>
       )}
 

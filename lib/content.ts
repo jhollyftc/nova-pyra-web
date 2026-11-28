@@ -292,6 +292,42 @@ export const getSubsystems = (robotId: string) =>
 export const getEvolution = (robotId: string) =>
   client.fetch<EvolutionEntry[]>(Q.evolutionQuery, { robotId });
 
+export type CodeChapter = {
+  id: string;
+  number: number;
+  title: string;
+  subtitle: string | null;
+  durationSeconds: number | null;
+  video: string | null;
+  poster: string | null;
+  robotName: string;
+  robotSlug: string;
+};
+
+export type CodeExplainerRobot = {
+  _id: string;
+  name: string;
+  season: string;
+  gameName: string;
+  slug: string;
+};
+
+/** One robot's code explainer chapters, in order. Empty if it has none. */
+export const getCodeChapters = (robotId: string) =>
+  client.fetch<CodeChapter[]>(Q.codeChaptersQuery, { robotId });
+
+/**
+ * The robot whose code explainer `/engineering/code` shows: the newest season
+ * that has one. Null until a series exists, which hides every link to it.
+ */
+export async function getCodeExplainer() {
+  const robots = await client.fetch<CodeExplainerRobot[]>(Q.codeExplainerRobotsQuery);
+  const robot = robots[0] ?? null;
+  if (!robot) return null;
+  const chapters = await getCodeChapters(robot._id);
+  return { robot, chapters: chapters.filter((c) => c.video) };
+}
+
 /** Subsystems with a marker placed on the front-page robot photo. */
 export async function getSubsystemHotspots() {
   const robot = await getRobot();

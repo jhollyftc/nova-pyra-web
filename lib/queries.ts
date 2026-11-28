@@ -80,6 +80,21 @@ export const evolutionQuery = groq`*[_type == "evolutionEntry" && robot._ref == 
   "photos": photos[].asset->url
 }`;
 
+/**
+ * A robot's code explainer, in chapter order. Called with the robot's id;
+ * a robot without a series gets an empty list and shows nothing.
+ */
+export const codeChaptersQuery = groq`*[_type == "codeChapter" && robot._ref == $robotId] | order(number asc){
+  "id": _id, number, title, subtitle, durationSeconds,
+  ${fileUrl("video")}, ${img("poster", 1280)},
+  "robotName": robot->name, "robotSlug": robot->slug.current
+}`;
+
+/** Every robot that has a code explainer, newest season first. */
+export const codeExplainerRobotsQuery = groq`*[_type == "robot" && count(*[_type == "codeChapter" && robot._ref == ^._id]) > 0] | order(season desc){
+  _id, name, season, gameName, "slug": slug.current
+}`;
+
 export const processQuery = groq`*[_id == "engineeringProcess"][0]{
   steps, narrative, ${fileUrl("notebook")}
 }`;

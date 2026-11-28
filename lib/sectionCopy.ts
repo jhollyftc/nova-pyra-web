@@ -56,6 +56,7 @@ export const SECTION_DEFAULTS = {
     title: "Explore in 3D",
     intro: "The same models we design and iterate in — rendered in your browser.",
   },
+  "robot.code": { eyebrow: "Software", title: "How the code works" },
   "robot.evolution": {
     eyebrow: "Design Evolution",
     title: "What we changed, and why",
@@ -77,6 +78,13 @@ export const SECTION_DEFAULTS = {
       "The failures are the interesting part. Each of these cost us matches before it cost us a redesign.",
   },
   "engineering.pidLab": { eyebrow: "Try it yourself", title: "Tuning a closed loop" },
+  "engineering.codeExplainer": { eyebrow: "How we teach it", title: "The code, explained" },
+  "codeExplainer.header": {
+    eyebrow: "Code explainer · {robot}",
+    title: "How {robot}'s code is built",
+    intro:
+      "A {n}-part video series our programmers made for new team members: how the robot's code is split into subsystems, how commands and triggers run it, and how one coach object turns button presses into a shot. No coding experience needed.",
+  },
   "engineering.testing": {
     eyebrow: "Testing & Data",
     title: "We measured it",

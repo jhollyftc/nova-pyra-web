@@ -6,7 +6,8 @@ import ProcessRing from "@/components/home/ProcessRing";
 import NotebookLink from "@/components/NotebookLink";
 import TestingChart from "@/components/TestingChart";
 import PidLabCard from "@/components/engineering/PidLabCard";
-import { getEdp, getProblems, getSectionCopy, getTestingCharts } from "@/lib/content";
+import CodeExplainerCard from "@/components/engineering/CodeExplainerCard";
+import { getCodeExplainer, getEdp, getProblems, getSectionCopy, getTestingCharts } from "@/lib/content";
 
 export const metadata: Metadata = {
   title: "Engineering Process",
@@ -15,11 +16,12 @@ export const metadata: Metadata = {
 };
 
 export default async function EngineeringPage() {
-  const [edp, problems, charts, copy] = await Promise.all([
+  const [edp, problems, charts, copy, codeExplainer] = await Promise.all([
     getEdp(),
     getProblems(),
     getTestingCharts(),
     getSectionCopy(),
+    getCodeExplainer(),
   ]);
 
   return (
@@ -98,6 +100,12 @@ export default async function EngineeringPage() {
       <Section {...copy("engineering.pidLab")}>
         <PidLabCard />
       </Section>
+
+      {codeExplainer && codeExplainer.chapters.length > 0 && (
+        <Section {...copy("engineering.codeExplainer")}>
+          <CodeExplainerCard robotName={codeExplainer.robot.name} chapters={codeExplainer.chapters} />
+        </Section>
+      )}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import RobotView from "@/components/robot/RobotView";
-import { getEvolution, getRobot, getRobotBySlug, getRobotList,
+import { getCodeChapters, getEvolution, getRobot, getRobotBySlug, getRobotList,
   getSectionCopy, getSubsystems } from "@/lib/content";
 
 type Params = { params: Promise<{ slug: string }> };
@@ -38,10 +38,11 @@ export default async function RobotSeasonPage({ params }: Params) {
   const featured = await getRobot();
   if (featured && robot._id === featured._id) redirect("/robot");
 
-  const [robots, subsystems, evolution, copy] = await Promise.all([
+  const [robots, subsystems, evolution, codeChapters, copy] = await Promise.all([
     getRobotList(),
     getSubsystems(robot._id),
     getEvolution(robot._id),
+    getCodeChapters(robot._id),
     getSectionCopy(),
   ]);
 
@@ -52,6 +53,7 @@ export default async function RobotSeasonPage({ params }: Params) {
       subsystems={subsystems}
       evolution={evolution}
       copy={copy}
+      codeChapters={codeChapters.filter((c) => c.video)}
       headlineSpecs={(robot.specs ?? []).slice(0, 3).map((s) => s.value.replace(/\s*\(.*\)$/, ""))}
     />
   );

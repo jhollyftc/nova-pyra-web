@@ -20,6 +20,7 @@ import seasonEvent from "./seasonEvent";
 import sponsor from "./sponsor";
 import post from "./post";
 import sectionCopy from "./sectionCopy";
+import codeChapter from "./codeChapter";
 
 /**
  * Documents that exist exactly once. The Studio's structure pins these to a
@@ -53,4 +54,5 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   sponsor,
   post,
   sectionCopy,
+  codeChapter,
 ];
