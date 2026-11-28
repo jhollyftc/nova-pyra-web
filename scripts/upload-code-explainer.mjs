@@ -20,6 +20,9 @@
  * Needs SANITY_API_WRITE_TOKEN in .env.local (Editor permissions — see
  * .env.local.example). The robot is looked up by slug; pass --robot=<slug> to
  * attach the series to a different one (default: drakos).
+ *
+ * --posters-only replaces just the poster images on existing chapters, without
+ * re-sending ~90 MB of video.
  */
 import fs from "node:fs";
 import os from "node:os";
@@ -29,6 +32,7 @@ import { createClient } from "@sanity/client";
 
 const args = process.argv.slice(2);
 const robotSlug = (args.find((a) => a.startsWith("--robot=")) ?? "--robot=drakos").split("=")[1];
+const postersOnly = args.includes("--posters-only");
 const folder = path.resolve(args.find((a) => !a.startsWith("--")) ?? path.join(os.homedir(), "Desktop", "NovaPyraCodeExplainer"));
 
 // ── env ────────────────────────────────────────────────────────────────
@@ -73,6 +77,22 @@ console.log(`Attaching ${chapters.length} chapters to ${robot.name} (${robot._id
 for (const ch of chapters) {
   const video = path.join(upload, `${ch.id}.mp4`);
   const poster = path.join(upload, `${ch.id}-poster.jpg`);
+  if (postersOnly) {
+    if (!fs.existsSync(poster)) {
+      console.log(`  skip ${ch.id}: no ${path.relative(folder, poster)}`);
+      continue;
+    }
+    process.stdout.write(`  ${ch.id}: uploading poster… `);
+    const asset = await client.assets.upload("image", fs.createReadStream(poster), {
+      filename: `${robotSlug}-code-explainer-${ch.id}-poster.jpg`,
+    });
+    await client
+      .patch(`codeChapter-${robotSlug}-${ch.number}`)
+      .set({ poster: { _type: "image", asset: { _type: "reference", _ref: asset._id } } })
+      .commit();
+    console.log("done");
+    continue;
+  }
   if (!fs.existsSync(video)) {
     console.log(`  skip ${ch.id}: no ${path.relative(folder, video)}`);
     continue;
