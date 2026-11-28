@@ -80,10 +80,10 @@ export const SECTION_DEFAULTS = {
   "engineering.pidLab": { eyebrow: "Try it yourself", title: "Tuning a closed loop" },
   "engineering.codeExplainer": { eyebrow: "How we teach it", title: "The code, explained" },
   "codeExplainer.header": {
-    eyebrow: "Code explainer · {robot}",
-    title: "How {robot}'s code is built",
+    eyebrow: "Robot code, uncomplicated",
+    title: "Code Explainer",
     intro:
-      "A {n}-part video series our programmers made for new team members: how the robot's code is split into subsystems, how commands and triggers run it, and how one coach object turns button presses into a shot. No coding experience needed.",
+      "How our robot {robot}'s code is built, and how we'll build this year's robot the same way. {n} short chapters. No coding experience needed.",
   },
   "engineering.testing": {
     eyebrow: "Testing & Data",

@@ -317,7 +317,7 @@ export const getCodeChapters = (robotId: string) =>
   client.fetch<CodeChapter[]>(Q.codeChaptersQuery, { robotId });
 
 /**
- * The robot whose code explainer `/engineering/code` shows: the newest season
+ * The robot whose code explainer `/code` shows: the newest season
  * that has one. Null until a series exists, which hides every link to it.
  */
 export async function getCodeExplainer() {

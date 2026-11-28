@@ -10,6 +10,7 @@ import ScrollProgress from "@/components/ScrollProgress";
 const NAV = [
   { href: "/robot", label: "Robots" },
   { href: "/engineering", label: "Engineering" },
+  { href: "/code", label: "Code" },
   { href: "/team", label: "Team" },
   { href: "/impact", label: "Impact" },
   { href: "/season", label: "Season" },
@@ -30,8 +31,11 @@ export default function SiteHeader({
   const reduced = useReducedMotion();
 
   // Sits next to Season, where someone looking for recent news would look.
+  // Placed before Awards by name, not a fixed index, so adding a tab elsewhere
+  // does not quietly move it.
+  const awardsAt = NAV.findIndex((n) => n.href === "/awards");
   const nav = hasUpdates
-    ? [...NAV.slice(0, 5), { href: "/updates", label: "Updates" }, ...NAV.slice(5)]
+    ? [...NAV.slice(0, awardsAt), { href: "/updates", label: "Updates" }, ...NAV.slice(awardsAt)]
     : NAV;
 
   /**

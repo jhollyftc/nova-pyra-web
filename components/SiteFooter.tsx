@@ -9,6 +9,7 @@ import type { Settings } from "@/lib/content";
 const EXPLORE = [
   { href: "/robot", label: "Robots" },
   { href: "/engineering", label: "Engineering" },
+  { href: "/code", label: "Code" },
   { href: "/team", label: "Team" },
   { href: "/impact", label: "Impact" },
   { href: "/season", label: "Season" },

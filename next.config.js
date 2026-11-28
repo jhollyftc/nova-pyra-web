@@ -17,6 +17,11 @@ const nextConfig = {
    * footer would mean two headers and a scrollbar inside a scrollbar. It gets
    * its own full-screen URL instead, and the site links to it.
    */
+  /** The code explainer moved from /engineering/code to its own top-level tab. */
+  async redirects() {
+    return [{ source: "/engineering/code", destination: "/code", permanent: true }];
+  },
+
   async rewrites() {
     return [
       { source: "/season/shot-sim", destination: "/tools/shot-sim/index.html" },

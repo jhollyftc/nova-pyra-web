@@ -49,7 +49,7 @@ export default function CodeExplainerCard({ robotName, chapters }: { robotName: 
           </p>
 
           <Link
-            href="/engineering/code"
+            href="/code"
             className="cta cta-accent glow-box mt-7 inline-block border"
             style={{
               fontFamily: "var(--font-heading)",
