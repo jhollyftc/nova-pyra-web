@@ -17,7 +17,16 @@ Heed deprecation notices.
   Keep that boundary — it is what let the site move from JSON files to a CMS without restructuring
   a single page.
 - Every animation must have a `prefers-reduced-motion: reduce` path. Use the `useReducedMotion`
-  hook from `framer-motion`.
+  hook from `@/lib/useReducedMotion` — **not** the one from `framer-motion`, which reads the
+  setting on the first client render and so hydrates against server HTML it did not produce
+  (React #418 on every page for reduced-motion visitors). Ours reports `false` during hydration,
+  then the real value. Two consequences when writing a reduced branch:
+  - Swapping or removing elements (`return null`, a static `<div>` instead of a `motion.div`)
+    is fine — it happens right after hydration.
+  - For animation props, snap to the end state instead of omitting the animation: the element
+    has already mounted in its hidden `initial` frame, so `reduced ? {} : {...}` leaves it
+    invisible. Use `{ animate: <final values>, transition: { duration: 0 } }`.
+  - Verify with `scripts/shoot.mjs --reduced`, which fails loudly on hydration errors.
 - Media: no GIFs. Video goes through `components/Video.tsx`, which handles posters and reduced
   motion. Images come from the Sanity CDN and are resized on the fly — never commit media to
   `public/`, which now holds only the GLB models.

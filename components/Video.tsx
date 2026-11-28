@@ -1,6 +1,6 @@
 "use client";
 
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 export type VideoSources = {
   /** MP4 is required; WebM is an optional smaller alternative served first. */

@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 type Datum = { label: string; value: number };
 
@@ -98,11 +99,11 @@ export default function TestingChart({
                   initial={reduced ? false : { width: 0 }}
                   whileInView={{ width: `${(d.value / max) * 100}%` }}
                   viewport={{ once: true, margin: "-60px" }}
-                  transition={{
-                    duration: 0.85,
-                    delay: i * 0.07,
-                    ease: [0.22, 1, 0.36, 1],
-                  }}
+                  transition={
+                    reduced
+                      ? { duration: 0 }
+                      : { duration: 0.85, delay: i * 0.07, ease: [0.22, 1, 0.36, 1] }
+                  }
                 />
               </div>
             </li>

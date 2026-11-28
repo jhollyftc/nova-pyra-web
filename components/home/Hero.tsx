@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRef } from "react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import Video from "@/components/Video";
 import EmberField from "@/components/EmberField";
 import StatCounter from "@/components/StatCounter";
@@ -117,9 +118,13 @@ export default function Hero({
         ...(telemetry.worlds ? [telemetry.worlds] : []),
       ];
 
+  // Under reduced motion, snap to the final state rather than omitting the
+  // animation: the server renders the hidden starting frame (it cannot know the
+  // visitor's setting), so an element that is never told to animate would stay
+  // invisible after hydration.
   const rise = (delay: number) =>
     reduced
-      ? {}
+      ? { animate: { opacity: 1, y: 0 }, transition: { duration: 0 } }
       : {
           initial: { opacity: 0, y: 18 },
           animate: { opacity: 1, y: 0 },
@@ -278,7 +283,7 @@ export default function Hero({
               className="flex flex-col items-center gap-1 bg-black"
               style={{ padding: "clamp(9px, 1.6vh, 20px) 12px" }}
               {...(reduced
-                ? {}
+                ? { animate: { opacity: 1 }, transition: { duration: 0 } }
                 : {
                     initial: { opacity: 0 },
                     animate: { opacity: 1 },

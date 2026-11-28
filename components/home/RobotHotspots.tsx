@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import type { Subsystem } from "@/lib/content";
 
 type Pinned = Subsystem & { hotspot: { x: number; y: number } };
@@ -132,7 +133,7 @@ export default function RobotHotspots({
                 initial={reduced ? false : { opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={reduced ? undefined : { opacity: 0, y: -6 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: reduced ? 0 : 0.2 }}
               >
                 <div className="hud-frame bg-black/90 p-4 backdrop-blur-sm">
                   <p

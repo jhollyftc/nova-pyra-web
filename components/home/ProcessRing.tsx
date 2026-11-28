@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import NotebookLink from "@/components/NotebookLink";
 
 type Step = { _key?: string; label: string; description: string };
@@ -106,7 +107,7 @@ export default function ProcessRing({
             className="text-center"
             initial={reduced ? false : { opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.28 }}
+            transition={{ duration: reduced ? 0 : 0.28 }}
           >
             <p
               className="glow-text"

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useReducedMotion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 
 /** The blue ember palette from ftc-pit-app/components/AttractMode.tsx. */
 const PALETTE = ["#1173F1", "#4592f7", "#6aaeff", "#a8d0ff"];

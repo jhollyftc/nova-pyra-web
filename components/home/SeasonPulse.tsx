@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
+import { useReducedMotion } from "@/lib/useReducedMotion";
 import type { Goal, SeasonEvent } from "@/lib/content";
 
 const statusColor = (status: string) =>
@@ -55,7 +56,7 @@ export default function SeasonPulse({
                   initial={reduced ? false : { width: 0 }}
                   whileInView={{ width: `${g.progress}%` }}
                   viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+                  transition={reduced ? { duration: 0 } : { duration: 1, ease: [0.22, 1, 0.36, 1] }}
                 />
               </div>
             </li>
