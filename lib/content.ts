@@ -209,9 +209,9 @@ export const getTeamStory = () => client.fetch<Story>(Q.storyQuery);
 /**
  * Students and mentors, split.
  *
- * Names are stored first-name + last-initial. That is a deliberate privacy
- * practice for minors on a public site, and the Studio's `member` schema
- * validates against surnames rather than trusting it.
+ * Students are stored by first name only, adults as "Mr./Ms. Name". That is a
+ * deliberate privacy practice for minors on a public site, and the Studio's
+ * `member` schema validates the format rather than trusting it.
  */
 export async function getMembers() {
   const all = await client.fetch<Member[]>(Q.membersQuery);

@@ -123,8 +123,10 @@ never printed as literal text.
 **Competition → Results**. Add an event with its win-loss-tie record and the front page updates
 itself.
 
-**Student names are first name + last initial** — "Hailey V." The editor will refuse a full
-surname. This is deliberate: it is a public site and most of the team are minors.
+**Students are listed by first name only** — "Hailey". **Adults get a title** — "Mr. Smith",
+"Ms. Amy" (Mr., Ms., Mrs. or Dr., then one name). The editor will refuse a student surname or
+last initial, and an adult without a title. This is deliberate: it is a public site and most of
+the team are minors.
 
 **To reorder anything, drag it.** Sponsors, people, awards, subsystems, results, timeline
 entries, robots and the engineering cards are drag-and-drop lists — grab a row and move it. There

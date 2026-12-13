@@ -1,6 +1,30 @@
 import { defineField, defineType } from "sanity";
 import { orderRankField, orderRankOrdering } from "@sanity/orderable-document-list";
 
+/** Courtesy titles accepted in front of an adult's name. */
+const TITLE = /^(Mr|Ms|Mrs|Dr)\.$/;
+
+/**
+ * Students go by first name only ("Hailey"); adults by title + name
+ * ("Mr. Smith", "Ms. Amy"). One word after the title, nothing more — that is
+ * what keeps surnames of minors off a public site.
+ */
+export function checkMemberName(value: unknown, kind: unknown): string | true {
+  if (typeof value !== "string" || !value.trim()) return true; // required() reports this
+  const words = value.trim().split(/\s+/);
+  if (kind === "mentor") {
+    return words.length === 2 && TITLE.test(words[0])
+      ? true
+      : "Adults are listed as Mr., Ms., Mrs. or Dr. plus one name — e.g. 'Mr. Smith' or 'Ms. Amy'.";
+  }
+  if (TITLE.test(words[0])) {
+    return "Students are listed by first name only, with no title. If this is an adult, set 'Student or mentor' to Mentor.";
+  }
+  return words.length === 1
+    ? true
+    : "Students are listed by first name only — e.g. 'Hailey', with no surname or last initial.";
+}
+
 export default defineType({
   name: "member",
   title: "Team member",
@@ -11,14 +35,11 @@ export default defineType({
       title: "Name",
       type: "string",
       description:
-        "First name and last initial only — e.g. 'Hailey V.' This is a deliberate " +
-        "privacy practice for a public site. Do not add surnames.",
+        "Students: first name only — e.g. 'Hailey'. Adults: Mr., Ms., Mrs. or Dr. " +
+        "plus a name — e.g. 'Mr. Smith'. This is a deliberate privacy practice for " +
+        "a public site; do not add students' surnames or initials.",
       validation: (r) =>
-        r.required().custom((value) =>
-          typeof value === "string" && /\s\S+[a-z]{2,}$/i.test(value.trim())
-            ? "Use first name and last initial only (e.g. 'Hailey V.'), not a full surname."
-            : true,
-        ),
+        r.required().custom((value, context) => checkMemberName(value, context.document?.kind)),
     }),
     defineField({
       name: "kind",
